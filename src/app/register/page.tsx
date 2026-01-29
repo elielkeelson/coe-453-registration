@@ -121,8 +121,8 @@ export default function Register() {
       setMessage({ type: 'success', text: 'Registration successful!' });
       setStep(3); // Move to success page
       checkStatusAndFetchTopics();
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message });
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: (err as Error).message });
     } finally {
       setRegistering(false);
     }

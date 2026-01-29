@@ -1,30 +1,47 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
-import { Loader2, Save, Trash, RotateCcw, Edit, Lock, Unlock, ArrowRight, LogOut, Eye, EyeOff } from 'lucide-react';
+import { Loader2, Trash, RotateCcw, Lock, Unlock, ArrowRight, LogOut, Eye, EyeOff } from 'lucide-react';
+
+interface Topic {
+  id: number;
+  title: string;
+  capacity: number;
+  registered_count: number;
+}
+
+interface Student {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  index_number: string;
+  student_reference: string;
+  topic_id: number;
+  topics: { title: string } | null;
+  created_at: string;
+}
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<'settings' | 'topics' | 'students'>('settings');
   const [loading, setLoading] = useState(true);
-  const [settings, setSettings] = useState<any>({});
-  const [topics, setTopics] = useState<any[]>([]);
-  const [students, setStudents] = useState<any[]>([]);
+  const [settings, setSettings] = useState<Record<string, string>>({});
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [students, setStudents] = useState<Student[]>([]);
+
   const [message, setMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    fetchData();
-  }, [activeTab]);
+  const fetchData = useCallback(async () => {
+    // Loading set by tab change handler
 
-  const fetchData = async () => {
-    setLoading(true);
     if (activeTab === 'settings') {
       const { data } = await supabase.from('app_settings').select('*');
-      const settingsMap = data?.reduce((acc: any, curr: any) => ({ ...acc, [curr.key]: curr.value }), {}) || {};
+      const settingsMap = data?.reduce((acc: Record<string, string>, curr: { key: string, value: string }) => ({ ...acc, [curr.key]: curr.value }), {}) || {};
       setSettings(settingsMap);
     } else if (activeTab === 'topics') {
       const { data } = await supabase.from('topics').select('*').order('id');
@@ -34,7 +51,12 @@ export default function AdminDashboard() {
       setStudents(data || []);
     }
     setLoading(false);
-  };
+  }, [activeTab]);
+
+  useEffect(() => {
+    // eslint-disable-next-line
+    fetchData();
+  }, [fetchData]);
 
   const handleUpdateSetting = async (key: string, value: string) => {
     const { error } = await supabase.from('app_settings').upsert({ key, value });
@@ -101,7 +123,10 @@ export default function AdminDashboard() {
            {['settings', 'topics', 'students'].map((tab) => (
              <button
                key={tab}
-               onClick={() => setActiveTab(tab as any)}
+               onClick={() => {
+                 setActiveTab(tab as 'settings' | 'topics' | 'students');
+                 setLoading(true);
+               }}
                className={`px-4 py-2 rounded-lg capitalize transition-colors ${activeTab === tab ? 'bg-indigo-600 text-white' : 'text-gray-400 hover:text-white'}`}
              >
                {tab}

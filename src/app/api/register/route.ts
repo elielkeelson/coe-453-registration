@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, studentId: data.student_id });
 
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Registration API Error:', err);
     return NextResponse.json(
       { error: 'Internal Server Error' },

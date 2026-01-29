@@ -7,13 +7,13 @@ import { ArrowRight, Globe, Server, Cloud, Download } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 
 export default function Home() {
-  const [settings, setSettings] = useState<any>({});
+  const [settings, setSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchSettings() {
       const { data } = await supabase.from('app_settings').select('*');
-      const map = data?.reduce((acc: any, curr: any) => ({ ...acc, [curr.key]: curr.value }), {}) || {};
+      const map = data?.reduce((acc: Record<string, string>, curr: { key: string, value: string }) => ({ ...acc, [curr.key]: curr.value }), {}) || {};
       setSettings(map);
       setLoading(false);
     }
